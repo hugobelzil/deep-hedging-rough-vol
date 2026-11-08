@@ -1,11 +1,11 @@
 import numpy as np
 from scipy.stats import norm, multivariate_normal
+import os
 
 # RIEMANN-LIOUVILLE REPRESENTATION OF FRACTIONAL BROWNIAN MOTION
 
-def fractional_BM_paths(alpha: float, T: float, N: int, n_paths: int = None,
-                        *, rng=None):
-    """Return one path, or a batch shaped (n_paths, N+1), using an optional RNG."""
+def fractional_BM_paths(alpha: float, T: float, N: int, n_paths: int = None):
+    """Return one path, or a batch shaped (n_paths, N+1) when specified."""
     if not(-1/2 < alpha <= 0):
         raise ValueError("alpha must be in (-1/2, 0].")
     batch = 1 if n_paths is None else n_paths
@@ -28,7 +28,7 @@ def fractional_BM_paths(alpha: float, T: float, N: int, n_paths: int = None,
     ]
 
     pairs = multivariate_normal.rvs(
-        mean=[0, 0], cov=covariance, size=(batch, N), random_state=rng
+        mean=[0, 0], cov=covariance, size=(batch, N)
     ).reshape(batch, N, 2)
     
     singular_integrals = pairs[:, :, 0]
@@ -63,19 +63,12 @@ def rough_vol_process(alpha: float, T: float, N: int, V0: float,
 # STOCK PRICE PROCESS (EULER-MARUYAMA SCHEME)
 
 def stock_price_process(S0: float, T: float, N: int, rho: float, 
-                          path: np.array, brownian_shocks: list,
-                          *, independent_shocks=None, rng=None):
-    """Simulate stock prices, optionally reusing independent Brownian increments."""
+                          path: np.array, brownian_shocks: list):
     delta = T/N
     BM = np.asarray(brownian_shocks)
     variance = np.asarray(path)
     # One independent Brownian increment for every path and time interval.
-    if independent_shocks is None:
-        indep_BM = norm.rvs(scale=np.sqrt(delta), size=BM.shape, random_state=rng)
-    else:
-        indep_BM = np.asarray(independent_shocks, dtype=float)
-        if indep_BM.shape != BM.shape:
-            raise ValueError("independent_shocks must have the same shape as brownian_shocks.")
+    indep_BM = norm.rvs(scale=np.sqrt(delta), size=BM.shape)
     stock_price = np.zeros_like(variance, dtype=float)
     stock_price[..., 0] = S0
     # Keep the Euler recurrence in time, but update all paths simultaneously.
@@ -87,7 +80,7 @@ def stock_price_process(S0: float, T: float, N: int, rho: float,
         )
     return stock_price
 
-# FORWARD VARIANCE PATHS
+# FORWARD VARIANCE PATHS (EULER-MARUYAMA ON LOG(THETA) TO ENSURE POSITIVITY)
 
 def forward_variance_paths(alpha, T, N, V0, nu, T_fwd, brownian_shocks):
     if T_fwd <= T:
@@ -99,69 +92,59 @@ def forward_variance_paths(alpha, T, N, V0, nu, T_fwd, brownian_shocks):
 
     t = np.arange(N) * (T / N)  # Left endpoints
 
-    factors = 1 + (
-        np.sqrt(2 * alpha + 1)
-        * nu
-        * (T_fwd - t)**alpha
-        * dW
-    )
+    def a(t):
+        return np.sqrt(2*alpha + 1)*nu*np.pow(T_fwd - t, alpha)
+
+    a_values = a(t)
+
+    factors = a_values * dW
+    factors -= 0.5 * a_values**2 * (T/N)
+    factors = np.exp(factors)
 
     initial = np.ones(dW.shape[:-1] + (1,))
     return V0*np.concatenate((initial, np.cumprod(factors, axis=-1)), axis=-1)
 
 
-# JOINT MARKET SIMULATION FOR HEDGING
 
 def simulate_market(
-    S0: float = 100.0,
-    T: float = 30 / 365,
-    N: int = 30,
-    H: float = 0.10,
-    V0: float = 0.235**2,
-    nu: float = 1.9,
-    rho: float = -0.7,
-    T_fwd: float = 45 / 365,
-    n_paths: int = None,
-    *,
-    rng=None,
+    S0: float = 100.0, T: float = 30 / 365, N: int = 30,
+    H: float = 0.10, V0: float = 0.235**2, nu: float = 1.9,
+    rho: float = -0.7, T_fwd: float = 45 / 365, n_paths: int = None,
 ) -> dict:
-    """Return coupled market paths and their Brownian increments.
-
-    Paths have shape (N+1,), or (n_paths, N+1) when n_paths is specified.
-    Brownian increments have one fewer date. Pass a Generator or seed as rng;
-    rng=None preserves the existing np.random.seed behaviour.
-    """
+    """Simulate coupled stock, variance and forward-variance paths."""
     alpha = H - 0.5
     if not 0 < H <= 0.5:
-        raise ValueError("H must be in (0, 0.5] for the existing simulator.")
+        raise ValueError("H must be in (0, 0.5].")
     if T_fwd <= T:
         raise ValueError("T_fwd must exceed T.")
-    # Normalize a supplied seed once so both Brownian sources share one RNG.
-    if rng is not None:
-        rng = np.random.default_rng(rng)
+    Y, dW = fractional_BM_paths(alpha, T, N, n_paths=n_paths)
+    dW = np.asarray(dW)
+    V = rough_vol_process(alpha, T, N, V0, nu, Y, dW)
+    S = stock_price_process(S0, T, N, rho, V, dW)
+    F = forward_variance_paths(alpha, T, N, V0, nu, T_fwd, dW)
+    return dict(times=np.linspace(0.0, T, N + 1), Y=Y, V=V, S=S, F=F,
+                dW=dW, parameters=dict(S0=S0, T=T, N=N, H=H, alpha=alpha,
+                V0=V0, nu=nu, rho=rho, T_fwd=T_fwd, n_paths=n_paths))
 
-    rough_path, brownian_shocks = fractional_BM_paths(
-        alpha, T, N, n_paths=n_paths, rng=rng
-    )
-    dW = np.asarray(brownian_shocks)
-    dB = norm.rvs(scale=np.sqrt(T/N), size=dW.shape, random_state=rng)
+# BUILDING THE DATASETS
+# Each file has shape (n_paths, N+1, 2), with columns [stock, forward variance].
+# This crosses all four rough H values with all four hedging frequencies.
 
-    variance_path = rough_vol_process(
-        alpha, T, N, V0, nu, rough_path, dW
-    )
-    stock_path = stock_price_process(
-        S0, T, N, rho, variance_path, dW, independent_shocks=dB
-    )
-    forward_path = forward_variance_paths(
-        alpha, T, N, V0, nu, T_fwd, dW
-    )
+if __name__ == "__main__":
+    np.random.seed(42)
+    T, T_fwd = 30 / 365, 45 / 365
+    S0, V0, nu, rho = 100.0, 0.235**2, 1.9, -0.7
 
-    return dict(
-        times=np.linspace(0.0, T, N + 1),
-        Y=rough_path, V=variance_path, S=stock_path, F=forward_path,
-        dW=dW, dB=dB,
-        parameters=dict(
-            S0=S0, T=T, N=N, H=H, alpha=alpha, V0=V0,
-            nu=nu, rho=rho, T_fwd=T_fwd, n_paths=n_paths,
-        ),
-    )
+    for alpha in [-0.4, -0.3, -0.2, -0.1]:
+        for N in [15, 30, 60, 120]:
+            folder = os.path.join(
+                os.path.dirname(__file__), f"alpha_{alpha:.1f}", f"N_{N}"
+            )
+            os.makedirs(folder, exist_ok=True)
+            for split, n_paths in [("train", 100_000), ("test", 20_000)]:
+                Y, dW = fractional_BM_paths(alpha, T, N, n_paths)
+                V = rough_vol_process(alpha, T, N, V0, nu, Y, dW)
+                S = stock_price_process(S0, T, N, rho, V, dW)
+                F = forward_variance_paths(alpha, T, N, V0, nu, T_fwd, dW)
+                np.save(os.path.join(folder, f"{split}.npy"), np.stack((S, F), axis=-1))
+                print(f"Saved {split}: alpha={alpha:.1f}, N={N}, paths={n_paths}")

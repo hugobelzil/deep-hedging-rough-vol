@@ -1,15 +1,15 @@
-"""Conditional Monte Carlo pricing of a European call under rough Bergomi."""
+"""Conditional (cal(F)_t) MC pricing of european call option under rBergomi."""
 
 import numpy as np
 from scipy.stats import norm
 
 if __package__:
-    from ..simulated_data import fractional_BM_paths
+    from data.simulated.simulated_data import fractional_BM_paths
 else:
     import sys
     from pathlib import Path
 
-    project_root = Path(__file__).resolve().parents[3]
+    project_root = Path(__file__).resolve().parents[2]
     if str(project_root) not in sys.path:
         sys.path.insert(0, str(project_root))
     from data.simulated.simulated_data import fractional_BM_paths
@@ -53,7 +53,7 @@ def conditional_theta(
 
 
 def sample_future_noise(
-    M: int, t_index: int, T: float, N: int, H: float, *, rng=None,
+    M: int, t_index: int, T: float, N: int, H: float,
 ) -> dict:
     """Sample rough paths and Brownian increments on the remaining grid."""
     if M < 1:
@@ -64,9 +64,6 @@ def sample_future_noise(
         raise ValueError("t_index must be between 0 and N.")
     if not 0 < H <= 0.5:
         raise ValueError("H must be in (0, 0.5] for the existing simulator.")
-    if rng is not None:
-        rng = np.random.default_rng(rng)
-
     remaining_steps = N - t_index
     if remaining_steps == 0:
         return dict(Y=np.zeros((M, 1)), dW=np.empty((M, 0)), dB=np.empty((M, 0)))
@@ -74,9 +71,9 @@ def sample_future_noise(
     # Retain the original time step after conditioning.
     remaining_time = T if t_index == 0 else remaining_steps * (T / N)
     rough_path, dW = fractional_BM_paths(
-        H - 0.5, remaining_time, remaining_steps, n_paths=M, rng=rng
+        H - 0.5, remaining_time, remaining_steps, n_paths=M
     )
-    dB = norm.rvs(scale=np.sqrt(T / N), size=dW.shape, random_state=rng)
+    dB = norm.rvs(scale=np.sqrt(T / N), size=dW.shape)
     return dict(Y=rough_path, dW=dW, dB=dB)
 
 
@@ -133,15 +130,13 @@ def pricer(
     brownian_history=None,
     batch_size: int = 1000,
     *,
-    rng=None,
     return_stats: bool = False,
 ):
     """Estimate E[(S_T-K)^+ | F_t] on the original simulation grid.
 
     T and N describe the full option life. At intermediate dates, supply V_t
     and the observed increments dW[:t_index]. At time zero they default to V0
-    and an empty history; at expiry the price is intrinsic value. rng=None
-    uses NumPy's global random state. return_stats adds Monte Carlo errors.
+    and an empty history; at expiry the price is intrinsic value. Sampling uses NumPy's global random state. return_stats adds Monte Carlo errors.
     """
     if M < 1:
         raise ValueError("M must be at least 1.")
@@ -170,15 +165,11 @@ def pricer(
 
     theta = conditional_theta(t_index, V_t, brownian_history, T, N, H, V0, nu)
     times = np.linspace(0.0, T, N + 1)[t_index:]
-    if rng is not None:
-        rng = np.random.default_rng(rng)
-
-    # Reuse the RNG across batches (very fucking important)
     price_sum = 0.0
     running_mean, squared_deviations, total = 0.0, 0.0, 0
     for start in range(0, M, batch_size):
         count = min(batch_size, M - start)
-        noise = sample_future_noise(count, t_index, T, N, H, rng=rng)
+        noise = sample_future_noise(count, t_index, T, N, H)
         payoffs = payoffs_from_noise(
             S_t, theta, noise, times, H, V0, nu, rho, K
         )

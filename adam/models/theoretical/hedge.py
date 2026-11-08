@@ -7,7 +7,7 @@ import jax
 jax.config.update("jax_enable_x64", True)
 import jax.numpy as jnp
 
-from data.simulated.pricing import mc_pricer as pricing
+from models.theoretical import mc_pricer as pricing
 
 
 def kernel_direction(times: np.ndarray, H: float, T_fwd: float):
@@ -57,8 +57,8 @@ def _market_paths(market: dict, N: int):
 
 def _future_noise(n_inner, t_index, parameters, seed, path_id, batch_size):
     """Give each market path and trading date its own inner random stream."""
-    rng = np.random.default_rng(
-        np.random.SeedSequence(seed, spawn_key=(int(t_index), int(path_id)))
+    np.random.seed(
+        np.random.SeedSequence(seed, spawn_key=(int(t_index), int(path_id))).generate_state(4)
     )
     batches = []
     for start in range(0, n_inner, batch_size):
@@ -66,7 +66,6 @@ def _future_noise(n_inner, t_index, parameters, seed, path_id, batch_size):
         batches.append(
             pricing.sample_future_noise(
                 count, t_index, parameters["T"], parameters["N"], parameters["H"],
-                rng=rng,
             )
         )
     return {
