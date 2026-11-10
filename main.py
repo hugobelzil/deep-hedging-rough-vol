@@ -3,6 +3,7 @@ import torch
 from simulated_data_new import *
 from training_nn import *
 from NN import*
+from p0 import p0_MC
 
 #random seeds for reproducibility
 np.random.seed(42)
@@ -23,8 +24,7 @@ learning_rate = 5e-3
 epochs = 75
 test_size = 5000
 
-#change later by simualtion ourselves!!!! this is for H = 0.1
-p0 = 2.39
+p0 = p0_MC(M=1000, K=K, S0=S0, T=T, N=N, H=alpha + 0.5, V0=V0, nu=nu, rho=rho)
 
 #validate parameters choice
 validate_parameters(alpha, T, N, T_fwrd, S0, V0, nu, rho)
