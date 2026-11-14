@@ -119,10 +119,11 @@ if __name__ == "__main__":
                 os.path.dirname(__file__), f"alpha_{alpha:.1f}", f"N_{N}"
             )
             os.makedirs(folder, exist_ok=True)
-            for split, n_paths in [("train", 100_000), ("test", 20_000)]:
+            for split, n_paths in [("train", 100_000), ("test", 100_000)]:
                 Y, dW = fractional_BM_paths(alpha, T, N, n_paths)
                 V = rough_vol_process(alpha, T, N, V0, nu, Y, dW)
+                TTM = np.array([np.linspace(T, 0, N+1) for _ in range(n_paths)])
                 S = stock_price_process(S0, T, N, rho, V, dW)
                 F = forward_variance_paths(alpha, T, N, V0, nu, T_fwd, dW)
-                np.save(os.path.join(folder, f"{split}.npy"), np.stack((S, F), axis=-1))
+                np.save(os.path.join(folder, f"{split}.npy"), np.stack((S, F, TTM), axis=-1))
                 print(f"Saved {split}: alpha={alpha:.1f}, N={N}, paths={n_paths}")
