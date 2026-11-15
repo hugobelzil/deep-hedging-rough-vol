@@ -4,10 +4,10 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from NN import SemiRecurrentNN, FullyRecurrentNN
-from training_nn import loss_function, train_loop, test_loop
-from data_loader_nn import load_data
-from p0 import p0_MC
+from deep_hedging_rough_vol.NN import SemiRecurrentNN, FullyRecurrentNN
+from deep_hedging_rough_vol.training_nn import loss_function, train_loop, test_loop
+from deep_hedging_rough_vol.data_loader_nn import load_data
+from deep_hedging_rough_vol.p0 import p0_MC
 
 def create_model(model_type, N, K, log_moneyness):
     if model_type == "semi_recurrent":

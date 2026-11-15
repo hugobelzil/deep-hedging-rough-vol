@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from simulated_data import (
+from deep_hedging_rough_vol.simulated_data import (
     fractional_BM_paths,
     rough_vol_process,
     stock_price_process,

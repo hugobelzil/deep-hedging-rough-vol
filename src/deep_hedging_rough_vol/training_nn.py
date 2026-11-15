@@ -1,6 +1,6 @@
 import torch
 import numpy as np
-from data_loader_nn import get_batch
+from deep_hedging_rough_vol.data_loader_nn import get_batch
 
 # loss function
 # weights has shape [batch_size, N, 2]

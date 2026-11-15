@@ -1,4 +1,4 @@
-from experiment_runner_nn import run_experiments
+from deep_hedging_rough_vol.experiment_runner_nn import run_experiments
 
 # Financial parameters
 T = 30 / 365
@@ -39,5 +39,8 @@ config = {
     "input_types": input_types,
 }
 
-if __name__ == "__main__":
+def main():
     run_experiments(config)
+    
+if __name__ == "__main__":
+    main()
