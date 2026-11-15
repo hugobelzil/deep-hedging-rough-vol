@@ -31,7 +31,8 @@ def run_experiments(config):
 
     # Dataset and results locations
     project_dir = Path(__file__).resolve().parent
-    data_dir = project_dir / "data" / "simulated"
+    #data_dir = project_dir / "data" / "simulated"
+    data_dir = project_dir
     results_file = project_dir / "nn_results.csv"
 
     columns = ["H", "alpha", "N", "model", "input_type", "p0", "test_MSE"]
