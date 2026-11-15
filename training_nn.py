@@ -1,11 +1,11 @@
 import torch
-from data_simulation import generate_batch
+from data_loader import generate_batch
 
 # loss function
 # weights has shape [batch_size, N, 2]
 # prices shape [batch_size, N+1, 2]
 def loss_function(p0: float, weights: torch.Tensor, prices: torch.Tensor, K: float):
-    price_changes = torch.diff(prices, dim=1)
+    price_changes = torch.diff(prices[:, :, :2], dim=1)
     daily_profits = weights * price_changes
     total_hedging_pnl = torch.sum(daily_profits, dim=(1, 2))
     S_T = prices[:, -1, 0]
