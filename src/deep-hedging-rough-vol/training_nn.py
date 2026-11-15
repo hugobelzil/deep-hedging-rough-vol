@@ -1,5 +1,6 @@
 import torch
-from data_loader import generate_batch
+import numpy as np
+from data_loader import get_batch
 
 # loss function
 # weights has shape [batch_size, N, 2]
@@ -15,25 +16,36 @@ def loss_function(p0: float, weights: torch.Tensor, prices: torch.Tensor, K: flo
     return loss
 
 
-def train_loop(epochs, model, optimizer, batch_size, loss_fn, p0, K, alpha, T, N, T_fwrd, S0, V0, nu, rho):
+def train_loop(epochs, model, optimizer, batch_size, loss_fn, p0, K, train_data):
     model.train()
+
     for epoch in range(epochs):
-        features, prices = generate_batch(batch_size, alpha, T, N, T_fwrd, S0, V0, nu, rho)
-        # Compute prediction and loss
-        weights = model(features)
-        loss = loss_fn(p0, weights, prices, K)
+        # Shuffle the training paths at the start of each epoch
+        indices = np.random.permutation(len(train_data))
+        # Divide the shuffled paths into batches
+        for start in range(0, len(train_data), batch_size):
+            batch_indices = indices[start:start + batch_size]
+            # Load and prepare one batch
+            features, prices = get_batch(train_data, batch_indices)
+            # Compute hedge positions and loss
+            weights = model(features)
+            loss = loss_fn(p0, weights, prices, K)
+            # Update the network parameters
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
 
-        # Backpropagation
-        loss.backward()
-        optimizer.step()
-        optimizer.zero_grad()
 
-
-def test_loop(model, loss_fn, test_size: int, alpha: float, T, N, T_fwrd, S0, V0, nu, rho, p0, K):
+def test_loop(model, loss_fn, test_data, batch_size, p0, K):
     model.eval()
-    test_loss = 0
+    total_loss = 0.0
     with torch.no_grad():
-        features, prices = generate_batch(test_size, alpha, T, N, T_fwrd, S0, V0, nu, rho)
-        weights = model(features)
-        test_loss += loss_fn(p0, weights, prices, K).item()
-    print(f"Avg loss: {test_loss:>8f} \n")
+        for start in range(0, len(test_data), batch_size):
+            batch_indices = np.arange(start, min(start + batch_size, len(test_data)))
+            features, prices = get_batch(test_data, batch_indices)
+            weights = model(features)
+            loss = loss_fn(p0, weights, prices, K)
+            total_loss += loss.item() * len(batch_indices)
+    test_loss = total_loss / len(test_data)
+    print(f"Avg test loss: {test_loss:.6f}")
+    return test_loss
