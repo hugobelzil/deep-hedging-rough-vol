@@ -16,10 +16,12 @@ def loss_function(p0: float, weights: torch.Tensor, prices: torch.Tensor, K: flo
     return loss
 
 
-def train_loop(epochs, model, optimizer, batch_size, loss_fn, p0, K, train_data):
-    model.train()
-
+def train_loop(epochs, model, optimizer, batch_size, loss_fn, p0, K, train_data, validation_data):
     for epoch in range(epochs):
+        model.train()
+        train_loss_sum = 0.0
+        train_count = 0
+
         # Shuffle the training paths at the start of each epoch
         indices = np.random.permutation(len(train_data))
         # Divide the shuffled paths into batches
@@ -34,7 +36,28 @@ def train_loop(epochs, model, optimizer, batch_size, loss_fn, p0, K, train_data)
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
+            train_loss_sum += loss.item() * len(batch_indices)
+            train_count += len(batch_indices)
+        train_loss = train_loss_sum / train_count
+        # Validation at the end of each epoch
+        model.eval()
+        validation_loss_sum = 0.0
 
+        with torch.no_grad():
+            for start in range(0, len(validation_data), batch_size):
+                batch_indices = np.arange(start, min(start + batch_size, len(validation_data)))
+                features, prices = get_batch(validation_data, batch_indices)
+                weights = model(features)
+                loss = loss_fn(p0, weights, prices, K)
+                validation_loss_sum += loss.item() * len(batch_indices)
+
+        validation_mse = validation_loss_sum / len(validation_data)
+
+        print(
+            f"Epoch {epoch + 1}/{epochs}: "
+            f"train MSE = {train_loss:.6f}, "
+            f"validation MSE = {validation_mse:.6f}"
+        )
 
 def test_loop(model, loss_fn, test_data, batch_size, p0, K):
     model.eval()

@@ -18,21 +18,24 @@ class SemiRecurrentCell(nn.Module):
         return hedge
 
 class SemiRecurrentNN(nn.Module):
-    def __init__(self, N, K, log_moneyness):
+    def __init__(self, N, K, log_moneyness, log_forward_var):
         super().__init__()
         self.K = K
         self.log_moneyness = log_moneyness
+        self.log_forward_var = log_forward_var
         self.linears = nn.ModuleList([SemiRecurrentCell() for _ in range(N)])
 
     #input x is 3d vector with values [path_number, day, data features]
     def forward(self, x):
       N = x.shape[1]
       result = []
+      F0 = x[:, 0, 1]
       for i in range(N):
-        data = x[:, i, :]
+        data = x[:, i, :].clone()
         if self.log_moneyness:
-          data = data.clone()
-          data[:, 0] = torch.log(data[:, 0] / self.K)
+            data[:, 0] = torch.log(data[:, 0] / self.K)
+        if self.log_forward_var:
+            data[:, 1] = torch.log(data[:, 1] / F0)
         if i == 0:
           prev_hedge = data.new_zeros(data.shape[0], 2)
         else:
@@ -62,10 +65,11 @@ class FullyRecurrentCell(nn.Module):
         return hedge, hidden
     
 class FullyRecurrentNN(nn.Module):
-    def __init__(self, N, K, log_moneyness):
+    def __init__(self, N, K, log_moneyness, log_forward_var):
         super().__init__()
         self.K = K
         self.log_moneyness = log_moneyness
+        self.log_forward_var = log_forward_var
         self.linears = nn.ModuleList([FullyRecurrentCell() for _ in range(N)])
 
     #input x is 3d vector with values [path_number, day, data features]
@@ -73,11 +77,13 @@ class FullyRecurrentNN(nn.Module):
       N = x.shape[1]
       hedges = []
       hidden = x.new_zeros(x.shape[0], 2)
+      F0 = x[:, 0, 1]
       for i in range(N):
-        data = x[:, i, :]
+        data = x[:, i, :].clone()
         if self.log_moneyness:
-          data = data.clone()
-          data[:, 0] = torch.log(data[:, 0] / self.K)
+            data[:, 0] = torch.log(data[:, 0] / self.K)
+        if self.log_forward_var:
+            data[:, 1] = torch.log(data[:, 1] / F0)
         hedge, hidden = self.linears[i](data, hidden)
         hedges.append(hedge)
       return torch.stack(hedges, dim = 1)

@@ -20,6 +20,7 @@ trading_periods = [15, 30, 60, 120]
 
 model_types = ["semi_recurrent", "fully_recurrent"]
 input_types = [False, True]  # Stock price / log-moneyness
+forward_var_types = [False, True]
 
 # Collect all parameters
 config = {
@@ -37,6 +38,7 @@ config = {
     "trading_periods": trading_periods,
     "model_types": model_types,
     "input_types": input_types,
+    "forward_var_types": forward_var_types,
 }
 
 def main():
