@@ -95,34 +95,34 @@ def run_experiments(config):
                         input_name = f"{stock_name}_{variance_name}"
                         print(f"Training {model_type} with {input_name}")
 
-                    mse = run_experiment(
-                        model_type=model_type,
-                        log_moneyness=log_moneyness,
-                        log_forward_var=log_forward_var,
-                        N=N,
-                        K=config["K"],
-                        train_data=train_data,
-                        validation_data=validation_data,
-                        test_data=test_data,
-                        p0=p0,
-                        epochs=config["epochs"],
-                        batch_size=config["batch_size"],
-                        learning_rate=config["learning_rate"]
-                    )
+                        mse = run_experiment(
+                            model_type=model_type,
+                            log_moneyness=log_moneyness,
+                            log_forward_var=log_forward_var,
+                            N=N,
+                            K=config["K"],
+                            train_data=train_data,
+                            validation_data=validation_data,
+                            test_data=test_data,
+                            p0=p0,
+                            epochs=config["epochs"],
+                            batch_size=config["batch_size"],
+                            learning_rate=config["learning_rate"]
+                        )
 
-                    # Record the result
-                    result = {
-                        "H": H,
-                        "alpha": alpha,
-                        "N": N,
-                        "model": model_type,
-                        "input_type": input_name,
-                        "p0": p0,
-                        "test_MSE": mse
-                    }
-                    print(f"RESULT: {result}")
-                    with open(results_file, "a", newline="") as file:
-                        writer = csv.DictWriter(file, fieldnames=columns)
-                        writer.writerow(result)
+                        # Record the result
+                        result = {
+                            "H": H,
+                            "alpha": alpha,
+                            "N": N,
+                            "model": model_type,
+                            "input_type": input_name,
+                            "p0": p0,
+                            "test_MSE": mse
+                        }
+                        print(f"RESULT: {result}")
+                        with open(results_file, "a", newline="") as file:
+                            writer = csv.DictWriter(file, fieldnames=columns)
+                            writer.writerow(result)
     print(f"\nAll experiments completed.")
     print(f"Results saved to: {results_file}")
