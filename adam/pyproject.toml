@@ -5,30 +5,27 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "deep-hedging-rough-vol"
 version = "0.1.0"
-description = "rBergomi Deep Hedging"
+description = "Deep hedging under the rough Bergomi model"
 requires-python = ">=3.11"
 dependencies = [
     "numpy==2.4.4",
     "scipy==1.17.1",
     "jax==0.10.2",
     "jaxlib==0.10.2",
+    "torch==2.11.0",
+    "matplotlib==3.10.8",
+    "SciencePlots==2.1.1",
 ]
 
 [project.optional-dependencies]
-signatures = [
-    "iisignature==0.24",
-]
 notebooks = [
-    "matplotlib==3.10.8",
     "jupyterlab==4.5.6",
     "ipykernel==7.2.0",
     "nbformat==5.10.4",
-]
-deep = [
-    "torch==2.11.0",
+    "nbconvert==7.17.1",
 ]
 
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["data*", "models*", "evaluation*", "pricing*"]
-namespaces = true
+[tool.setuptools]
+py-modules = ["config", "simulation", "pricing", "portfolio", "plotting", "delta_hedge",
+              "scaling", "training"]
+packages = ["model_hedge", "NN", "SNN", "frNN", "LSTM", "HELIX"]
