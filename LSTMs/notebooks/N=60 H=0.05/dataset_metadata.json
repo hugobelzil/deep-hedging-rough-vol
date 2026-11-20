@@ -1,0 +1,63 @@
+{
+  "parameters": {
+    "N": 60,
+    "H": 0.05,
+    "alpha": -0.45,
+    "S0": 100.0,
+    "strike": 100.0,
+    "T": 0.0821917808219178,
+    "T_fwd": 0.1232876712328767,
+    "V0": 0.055224999999999996,
+    "nu": 1.9,
+    "rho": -0.7
+  },
+  "columns": [
+    "stock price",
+    "forward variance",
+    "normalized TTM/T"
+  ],
+  "rough_path_method": "fractional_BM_paths_FFT",
+  "stock_scheme": "Euler-Maruyama",
+  "forward_variance_scheme": "log-Euler",
+  "training_paths": 90000,
+  "validation_paths": 10000,
+  "datasets": {
+    "train": {
+      "file": "train.npy",
+      "shape": [
+        100000,
+        61,
+        3
+      ],
+      "dtype": "float64",
+      "seed": 42,
+      "batch_size": 10000,
+      "minimum_spot": 44.240697133744966,
+      "minimum_forward_variance": 0.004780673921506325,
+      "maximum_spot": 144.9334669237235,
+      "maximum_forward_variance": 0.6159486026288049,
+      "sha256": "d8c9227c4b717ba01c1cdc9eb2eb005f85e48a416a56efdd2c3fcd34fba1ab96",
+      "seconds": 1.1671277000568807
+    },
+    "test": {
+      "file": "test.npy",
+      "shape": [
+        100000,
+        61,
+        3
+      ],
+      "dtype": "float64",
+      "seed": 43,
+      "batch_size": 10000,
+      "minimum_spot": 42.82840196322585,
+      "minimum_forward_variance": 0.004034824505149517,
+      "maximum_spot": 145.57296555070758,
+      "maximum_forward_variance": 0.5185989223737235,
+      "sha256": "a26d78494016f27cc89f9c5a797a4654ed7ccd14e15e83e786dfc2efc5e6fa06",
+      "seconds": 1.2751168999820948
+    }
+  },
+  "simulator_sha256": "2760038f3136a71d7ccf9ad9a55e4372f4d6174f8a1562db5b11731503fcebac",
+  "generator_sha256": "7283cb4834db0a5f84ee49fc9405263df2eafcb6ec38f0b89af677d2b7828bb8",
+  "numpy_version": "2.5.4"
+}
