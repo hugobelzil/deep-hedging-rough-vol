@@ -105,7 +105,7 @@ def forward_variance_paths(alpha, T, N, V0, nu, T_fwd, brownian_shocks):
     return V0*np.concatenate((initial, np.cumprod(factors, axis=-1)), axis=-1)
 
 # BUILDING THE DATASETS
-# Each file has shape (n_paths, N+1, 2), with columns [stock, forward variance].
+# Each file has shape (n_paths, N+1, 3), with columns [stock, forward variance, time to maturity].
 # This crosses all four rough H values with all four hedging frequencies.
 
 if __name__ == "__main__":
