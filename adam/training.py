@@ -26,6 +26,16 @@ CHECKPOINT_DIRS = dict(nn=ROOT / "NN" / "checkpoints", snn=ROOT / "SNN" / "check
                        helix=ROOT / "HELIX" / "checkpoints")
 SCHEDULES = ("constant", "cosine")
 
+# Bump a model's version whenever its network code changes, so stale checkpoints are not reloaded.
+# Version 1 is left out of the checkpoint hash, which keeps the checkpoints saved before versioning.
+ARCHITECTURE_VERSIONS = dict(
+    nn=2,        # 2: semi-recurrent, delta_k = F_k(I_k, delta_{k-1}); 1 had no delta_{k-1} input
+    snn=1,
+    frnn=1,
+    lstm=1,
+    helix=1,
+)
+
 
 def architecture(model: str) -> dict:
     if model == "nn":
@@ -60,7 +70,8 @@ def build(values: dict, N: int) -> nn.Module:
 
 
 def settings(model: str, **overrides) -> dict:
-    values = dict(model=model, **architecture(model), epochs=config.epochs,
+    values = dict(model=model, version=ARCHITECTURE_VERSIONS[model], **architecture(model),
+                  epochs=config.epochs,
                   learning_rate=getattr(config, f"{model}_learning_rate"), schedule=config.schedule,
                   batch_size=config.batch_size, n_val=config.n_val,
                   n_train=config.n_train, seed=config.seeds[model])
@@ -75,7 +86,9 @@ def settings(model: str, **overrides) -> dict:
 
 
 def checkpoint_path(H: float, N: int, values: dict) -> Path:
-    digest = hashlib.sha1(json.dumps(values, sort_keys=True).encode()).hexdigest()[:8]
+    hashed = {key: value for key, value in values.items()
+              if not (key == "version" and value == 1)}
+    digest = hashlib.sha1(json.dumps(hashed, sort_keys=True).encode()).hexdigest()[:8]
     return CHECKPOINT_DIRS[values["model"]] / f"{values['model']}_H{H:g}_N{N}_{digest}.pt"
 
 
