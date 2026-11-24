@@ -1,7 +1,7 @@
 import torch
 from torch import nn
 
-# CLASSIC SHARED LSTM CELL
+# CLASSIC SHARED LSTM CELL (NOT USED IN THE REPORT, CAN BE INGORED)
 class LSTMHedger(nn.Module):
     def __init__(self, hidden_size = 32, strike = 100, log_moneyness = True):
          # what does nn.module do ?

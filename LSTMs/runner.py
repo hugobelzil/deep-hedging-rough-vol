@@ -23,8 +23,10 @@ import torch
 
 if __package__:
     from .shared_cell import IA_LSTMHedger, LSTMHedger, hedging_loss_scaled
+    from .stacked_cells import StackedCells_LSTM, hedging_loss_vega_scaled
 else:
     from shared_cell import IA_LSTMHedger, LSTMHedger, hedging_loss_scaled
+    from stacked_cells import StackedCells_LSTM, hedging_loss_vega_scaled
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "data" / "simulated"))
@@ -35,15 +37,16 @@ from p0 import p0_MC
 config = {
     "hurst_values": [0.1, 0.2, 0.3, 0.4],
     "trading_periods": [15, 30, 60, 120],
-    "model_types": ["ia"],  # ["ia"] or ["standard", "ia"]
+    "model_types": ["stacked"],  # e.g. ["stacked"] or ["ia", "stacked"]
     # None uses the full H x N grid. Example subset: [(0.1, 30), (0.4, 120)].
-    "configurations": None,
+    "configurations": [(0.1, 30)],
     "epochs": 75,
     "batch_size": 1024,
     "learning_rate": 5e-3,
     "pricing_paths": 1_000_000,
     "pricing_batch_size": 1000,
     "hidden_size": 32,
+    "stacked_hidden_size": 10,
     "seed": 42,
     "device": "auto",
     "threads": None,
@@ -56,7 +59,21 @@ TRAIN_PATHS = 90_000
 VAL_PATHS = 10_000
 MARKET = dict(S0=100.0, T=30 / 365, V0=0.235**2, nu=1.9, rho=-0.7)
 STRIKE = 100.0
-MODEL_CLASSES = {"standard": LSTMHedger, "ia": IA_LSTMHedger}
+MODEL_CLASSES = {"standard": LSTMHedger, "ia": IA_LSTMHedger, "stacked": StackedCells_LSTM}
+
+
+def holdings_scale(model):
+    if isinstance(model, StackedCells_LSTM):
+        factor = MARKET["S0"] * math.sqrt(MARKET["T"]) / (2 * math.sqrt(2 * math.pi * MARKET["V0"]))
+        return [1.0, factor]
+    return [1.0, 100.0]
+
+
+def model_loss(model, prices, option_price):
+    if isinstance(model, StackedCells_LSTM):
+        return hedging_loss_vega_scaled(model, prices, STRIKE, option_price,
+                                        MARKET["S0"], MARKET["V0"], MARKET["T"])
+    return hedging_loss_scaled(model, prices, STRIKE, option_price)
 
 
 def seed_everything(seed):
@@ -142,7 +159,7 @@ def evaluate(model, data, config, option_price, device, console):
         for start in range(0, len(data), config['batch_size']):
             stop = min(start + config['batch_size'], len(data))
             prices = load_batch(data, slice(start, stop), device)
-            loss = hedging_loss_scaled(model, prices, STRIKE, option_price)
+            loss = model_loss(model, prices, option_price)
             value = loss.item()
             if not math.isfinite(value):
                 raise FloatingPointError("Nonfinite evaluation loss.")
@@ -162,7 +179,8 @@ def save_checkpoint(path, checkpoint):
 def train_model(model_name, h, n, train_data, val_data, test_data, option_price, config, device, output_dir, console):
     # Reset for every run so choosing a subset or reversing model order cannot change it.
     seed_everything(config['seed'])
-    model = MODEL_CLASSES[model_name](hidden_size=config['hidden_size'], strike=STRIKE, log_moneyness=True).to(device)
+    hidden_size = config['stacked_hidden_size'] if model_name == 'stacked' else config['hidden_size']
+    model = MODEL_CLASSES[model_name](hidden_size=hidden_size, strike=STRIKE, log_moneyness=True).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=config['learning_rate'])
     output_dir.mkdir(parents=True, exist_ok=False)
     train_losses, val_losses = [], []
@@ -184,7 +202,7 @@ def train_model(model_name, h, n, train_data, val_data, test_data, option_price,
             batch_indices = indices[start:start + config['batch_size']]
             prices = load_batch(train_data, batch_indices, device)
             optimizer.zero_grad()
-            loss = hedging_loss_scaled(model, prices, STRIKE, option_price)
+            loss = model_loss(model, prices, option_price)
             value = loss.item()
             if not math.isfinite(value):
                 raise FloatingPointError(f"Nonfinite training loss in {model_name}, H={h}, N={n}, epoch={epoch}.")
@@ -206,7 +224,7 @@ def train_model(model_name, h, n, train_data, val_data, test_data, option_price,
             "epoch": epoch,
             "best_epoch": best_epoch,
             "best_val_loss": best_loss,
-            "hidden_size": config['hidden_size'],
+            "hidden_size": hidden_size,
             "strike": STRIKE,
             "option_price": option_price,
             "H": h,
@@ -215,7 +233,7 @@ def train_model(model_name, h, n, train_data, val_data, test_data, option_price,
             "log-moneyness": True,
             "log_forward_var": True,
             "normalized_ttm": True,
-            "holdings_scale": [1.0, 100.0],
+            "holdings_scale": holdings_scale(model),
             "train_losses": train_losses,
             "val_losses": val_losses,
             "settings": serializable_settings(config),
@@ -278,6 +296,8 @@ def run_experiments(config):
         configurations = [(h, n) for h in config["hurst_values"] for n in config["trading_periods"]]
     if not configurations or not model_names:
         raise ValueError("Select at least one configuration and architecture.")
+    if any(name not in MODEL_CLASSES for name in model_names):
+        raise ValueError(f"Unknown model type. Choose from {list(MODEL_CLASSES)}.")
     console = Console()
     console.panel("LSTM EXPERIMENT RUNNER", [
         f"{len(configurations)} market configurations x {len(model_names)} architecture(s) = {len(configurations) * len(model_names)} training runs",
@@ -308,6 +328,7 @@ def run_experiments(config):
     source_dir = sweep_dir / "source"
     source_dir.mkdir()
     for source in (Path(__file__), Path(__file__).with_name("shared_cell.py"),
+                   Path(__file__).with_name("stacked_cells.py"),
                    PROJECT_ROOT / "data/simulated/p0.py", PROJECT_ROOT / "data/simulated/simulated_data.py"):
         shutil.copy2(source, source_dir / source.name)
     print(f"\n  Saving this sweep to {sweep_dir}", flush=True)

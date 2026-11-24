@@ -9,17 +9,18 @@ python -B LSTMs/runner.py
 
 There are no command-line options or argument parsing. Like the cleaned branch's
 experiment runner, `run_experiments(config)` reads an ordinary Python dictionary.
-The default is all 16 H x N configurations with the standard shared cell:
+The default is all 16 H x N configurations with the stacked LSTM:
 
 ```python
 "hurst_values": [0.1, 0.2, 0.3, 0.4],
 "trading_periods": [15, 30, 60, 120],
-"model_types": ["standard"],
+"model_types": ["stacked"],
 "configurations": None,
 ```
 
-Change `model_types` to `["ia"]` for IA, or `["standard", "ia"]` for both
+Change `model_types` to `["ia"]` for IA, or `["ia", "stacked"]` for both
 architectures (32 training runs on the full grid, sharing p0 within each pair).
+The standard shared-cell model is available as `"standard"`.
 Shorten `hurst_values` and `trading_periods` for a Cartesian subset, or set
 `configurations` to an explicit list of pairs:
 
@@ -61,9 +62,13 @@ the corresponding cleaned implementations. Both architectures use the same
 premium when trained together. Seeds are reset before each architecture so
 running a subset does not change that architecture's initialization or shuffle.
 
-The LSTM-specific choices are preserved: hidden size 32, a shared `32 -> 15 -> 2`
-GELU hedge head (IA concatenates three current inputs before the head),
-`log(S/K)`, `log(F/F0)`, normalized TTM/T, and output scaling `[1, 100]`.
+The standard and IA models use hidden size 32 and output scaling `[1, 100]`.
+The stacked model uses two cells with hidden size 10, trainable initial hidden
+and cell states, and a shared `10 -> 15 -> 2` GELU head. Its forward-variance
+holding is scaled by the Black-Scholes-inspired factor
+`S0 * sqrt(T) / (2 * sqrt(2 * pi * V0))` (about 24.33 with the default market).
+All models use `log(S/K)`, `log(F/F0)`, and normalized TTM/T. IA concatenates
+the current inputs to the hidden state before its hedge head.
 The cleaned NN models discard TTM and output unscaled holdings; these are
 architectural/parameterization differences, so matching the training settings
 does not make the models identical. F0 is now taken separately for each path,
@@ -83,6 +88,7 @@ Every invocation creates a new timestamped folder, preserving earlier runs:
 LSTMs/
   runner.py
   shared_cell.py
+  stacked_cells.py
   notebooks/                       # Original training notebooks, for reference
   result/
     <timestamp>/
@@ -93,7 +99,7 @@ LSTMs/
       H_0.1/
         N_30/
           pricing.json             # Shared premium, seed, MC settings
-          standard/                # And/or ia/
+          stacked/                 # Or standard/ and/or ia/
             best.pt
             last.pt
             history.csv
@@ -120,17 +126,19 @@ Reload either checkpoint from the repository root:
 ```python
 import torch
 from LSTMs.shared_cell import IA_LSTMHedger, LSTMHedger, hedging_loss_scaled
+from LSTMs.stacked_cells import StackedCells_LSTM
 
 checkpoint = torch.load("LSTMs/result/<timestamp>/H_0.1/N_30/ia/best.pt",
                         map_location="cpu", weights_only=True)
-model_class = {"standard": LSTMHedger, "ia": IA_LSTMHedger}[checkpoint["model_type"]]
+model_class = {"standard": LSTMHedger, "ia": IA_LSTMHedger,
+               "stacked": StackedCells_LSTM}[checkpoint["model_type"]]
 model = model_class(hidden_size=checkpoint["hidden_size"],
                     strike=checkpoint["strike"],
                     log_moneyness=checkpoint["log-moneyness"])
 model.load_state_dict(checkpoint["model_state_dict"])
 model.eval()
-# Raw outputs need [1, 100] conversion for actual holdings.
-# hedging_loss_scaled(model, prices, strike, option_price) already applies it.
+# For actual holdings: model(prices) * prices.new_tensor(checkpoint["holdings_scale"])
+# The model-specific runner loss applies this scaling during evaluation.
 ```
 
 The original notebooks retain their previous training settings and saved outputs;

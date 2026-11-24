@@ -107,6 +107,27 @@ class RunnerTests(unittest.TestCase):
         loss = runner.hedging_loss_scaled(model, prices, best["strike"], best["option_price"])
         self.assertTrue(torch.isfinite(loss))
 
+    def test_stacked_uses_vega_scale_for_training_and_evaluation(self):
+        sweep = self.execute(self.config(model_types=["stacked"], configurations=[(0.1, 3)]))
+        folder = sweep / "H_0.1/N_3/stacked"
+        checkpoint = torch.load(folder / "best.pt", weights_only=True)
+        self.assertEqual(checkpoint["hidden_size"], 10)
+        factor = runner.MARKET["S0"] * np.sqrt(runner.MARKET["T"]) / (2 * np.sqrt(2 * np.pi * runner.MARKET["V0"]))
+        self.assertAlmostEqual(checkpoint["holdings_scale"][1], factor)
+        model = runner.StackedCells_LSTM(hidden_size=checkpoint["hidden_size"], strike=checkpoint["strike"])
+        model.load_state_dict(checkpoint["model_state_dict"])
+        self.assertEqual(sum(p.numel() for p in model.parameters()), 1717)
+        prices = torch.from_numpy(np.load(self.data_dir / "alpha_-0.4/N_3/test.npy").astype(np.float32))
+        with torch.no_grad():
+            holdings = model(prices) * prices.new_tensor([1.0, factor])
+            gain = (holdings * (prices[:, 1:, :2] - prices[:, :-1, :2])).sum((1, 2))
+            payoff = (prices[:, -1, 0] - checkpoint["strike"]).clamp_min(0)
+            expected = (checkpoint["option_price"] + gain - payoff).square().mean().item()
+        with (sweep / "results.csv").open(newline="") as file:
+            result = next(csv.DictReader(file))
+        self.assertAlmostEqual(float(result["best_test_MSE"]), expected, places=5)
+        self.assertTrue((sweep / "source/stacked_cells.py").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
