@@ -12,10 +12,12 @@ dependencies = [
     "numpy>=2.5.4",
     "torch>=2.15.0",
     "scipy>=1.18.1",
+    "pandas",
 ]
 
 [project.scripts]
 deep-hedging-nn = "deep_hedging_rough_vol.main:main"
+deep-hedging-real = "deep_hedging_rough_vol.run_real_experiments:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

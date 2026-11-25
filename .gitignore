@@ -1,2 +1,4 @@
 .env
 *__pycache__*
+# Local historical market data (not tracked by Git)
+private_data/
