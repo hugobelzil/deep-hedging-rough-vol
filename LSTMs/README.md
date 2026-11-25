@@ -89,7 +89,7 @@ LSTMs/
   runner.py
   shared_cell.py
   stacked_cells.py
-  notebooks/                       # Original training notebooks, for reference
+  notebooks/                       # Remaining H=0.05 dataset assets and generator
   result/
     <timestamp>/
       config.json
@@ -119,7 +119,8 @@ distinguish `best_test_MSE` and `last_test_MSE`; test MSE never selects the best
 checkpoint. The terminal shows live batch progress, train/validation losses,
 best epoch, elapsed time and ETA, followed by a summary table. An asterisk marks
 a new best-validation epoch. Redirected output uses ordinary readable lines.
-Generated results are ignored by Git; existing root-level checkpoints remain.
+Generated results are ignored by Git. New checkpoints live inside their run
+folders; the legacy root-level checkpoints have been removed.
 
 Reload either checkpoint from the repository root:
 
@@ -141,9 +142,9 @@ model.eval()
 # The model-specific runner loss applies this scaling during evaluation.
 ```
 
-The original notebooks retain their previous training settings and saved outputs;
-only their import/root paths were adjusted for `LSTMs/notebooks/`. Use the runner
-for new matched-setting experiments. The hedge-distribution notebook was removed.
+The per-configuration training notebooks have been removed. Use the runner for
+new matched-setting experiments. The separate H=0.05 dataset assets and generator
+remain under `LSTMs/notebooks/N=60 H=0.05/`.
 
 Run the small runner checks with:
 

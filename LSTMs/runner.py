@@ -57,7 +57,7 @@ config = {
 
 TRAIN_PATHS = 90_000
 VAL_PATHS = 10_000
-MARKET = dict(S0=100.0, T=30 / 365, V0=0.235**2, nu=1.9, rho=-0.7)
+MARKET = dict(S0=100.0, T=30 / 365, V0=0.235**2, nu=1.9, rho=-0.7) #market params from the paper
 STRIKE = 100.0
 MODEL_CLASSES = {"standard": LSTMHedger, "ia": IA_LSTMHedger, "stacked": StackedCells_LSTM}
 

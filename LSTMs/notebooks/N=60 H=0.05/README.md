@@ -1,10 +1,10 @@
-# N=60, H=0.05 experiments
+# N=60, H=0.05 dataset assets
 
-Run the three notebooks with this folder as their working directory and the
-`rough-vol` kernel. They use the existing shared LSTM, input-augmented shared
-LSTM, and fRNN implementations.
+The per-configuration training notebooks have been removed. This folder retains
+the generated datasets, premium, provenance, generator and earlier local
+checkpoints for the separate H=0.05 experiment.
 
-All three read the same local `train.npy`, `test.npy`, and `pricing.json`.
+The former notebooks read the same local `train.npy`, `test.npy`, and `pricing.json`.
 The 100,000 training-file paths are split into 90,000 training and 10,000
 validation paths; the separate test file contains 100,000 held-out paths.
 Each raw path has shape `(61, 3)`, with columns for spot, forward variance,
@@ -16,12 +16,12 @@ intervals. Other market parameters remain `S0=K=100`, `V0=0.235**2`,
 `nu=1.9`, `rho=-0.7`, and forward-variance maturity `45/365`.
 The exponent is `alpha=H-0.5=-0.45`.
 
-Training settings match the earlier notebooks: 75 epochs, Adam with learning
+The former training settings were 75 epochs, Adam with learning
 rate `1e-3`, batch size 2,048, and forward-variance output scaling by 100.
 The LSTMs have hidden size 32; the fRNN keeps its original date-specific
 `4 -> 12 -> 12 -> 4` networks and two-dimensional recurrent state.
-The new notebooks reset NumPy and Torch seeds to 42 before training.
-Final-epoch checkpoints and loss histories are written under this folder's
+The notebooks reset NumPy and Torch seeds to 42 before training.
+Final-epoch checkpoints and loss histories were written under this folder's
 `checkpoints/` directory, with `alpha_-0.45` in the filenames.
 
 `generate_paths.py` generated the local data using the existing simulator:
@@ -38,5 +38,4 @@ python -B "LSTMs/notebooks/N=60 H=0.05/generate_paths.py"
 ```
 
 Generation refuses to overwrite existing data or pricing files. Arrays and
-checkpoints are ignored by Git. The notebooks are saved with cleared outputs;
-full training is left for the notebook runs.
+checkpoints are ignored by Git.
