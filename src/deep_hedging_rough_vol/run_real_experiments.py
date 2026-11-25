@@ -1,13 +1,13 @@
 
 from pathlib import Path
 
-from deep_hedging_rough_vol.real_data_experiment_runner import run_experimentss
+from deep_hedging_rough_vol.real_data_experiment_runner import run_experiments
 
 
 # Training parameters
 epochs = 75
-batch_size = 2048
-learning_rate = 1e-4
+batch_size = 1024
+learning_rate = 5e-3
 
 # Experiment parameters
 model_types = ["semi_recurrent", "fully_recurrent"]

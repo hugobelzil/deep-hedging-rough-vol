@@ -96,7 +96,7 @@ def evaluate(model, loader, device):
 
     return total_loss / total_samples
 
-def create_dataloaders(batch_size=2048, data_dir=None):
+def create_dataloaders(batch_size=1024, data_dir=None):
     train_ds = RealHedgingDataset(split="train", data_dir=data_dir)
     val_ds = RealHedgingDataset(split="val", data_dir=data_dir)
     test_ds = RealHedgingDataset(split="test", data_dir=data_dir)
