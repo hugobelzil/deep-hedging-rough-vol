@@ -12,7 +12,7 @@ nu = 1.9
 epochs = 75
 batch_size = 1024
 learning_rate = 5e-3
-pricing_paths = 10000
+pricing_paths = 1000000
 
 # Experiment parameters
 alphas = [-0.4, -0.3, -0.2, -0.1]
