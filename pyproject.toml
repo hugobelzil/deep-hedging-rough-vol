@@ -15,6 +15,11 @@ dependencies = [
     "pandas",
 ]
 
+[project.optional-dependencies]
+notebooks = [
+    "deep-hedging-rough-vol-notebooks @ file:./notebooks",
+]
+
 [project.scripts]
 deep-hedging-nn = "deep_hedging_rough_vol.main:main"
 deep-hedging-real = "deep_hedging_rough_vol.run_real_experiments:main"

@@ -3,26 +3,22 @@ requires = ["setuptools==81.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "deep-hedging-rough-vol"
+name = "deep-hedging-rough-vol-notebooks"
 version = "0.1.0"
 description = "Deep hedging under the rough Bergomi model"
 requires-python = ">=3.11"
 dependencies = [
-    "numpy==2.4.4",
-    "scipy==1.17.1",
-    "jax==0.10.2",
-    "jaxlib==0.10.2",
-    "torch==2.11.0",
-    "matplotlib==3.10.8",
-    "SciencePlots==2.1.1",
-]
-
-[project.optional-dependencies]
-notebooks = [
-    "jupyterlab==4.5.6",
-    "ipykernel==7.2.0",
-    "nbformat==5.10.4",
-    "nbconvert==7.17.1",
+    "numpy>=2.4.4",
+    "scipy>=1.17.1",
+    "jax>=0.10.2",
+    "jaxlib>=0.10.2",
+    "torch>=2.11.0",
+    "matplotlib>=3.10.8",
+    "SciencePlots>=2.1.1",
+    "jupyterlab>=4.5.6",
+    "ipykernel>=7.2.0",
+    "nbformat>=5.10.4",
+    "nbconvert>=7.17.1"
 ]
 
 [tool.setuptools]
