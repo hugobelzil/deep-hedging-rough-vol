@@ -14,7 +14,6 @@ import config
 import pricing
 import simulation
 from frNN.frNN import FullyRecurrentNN
-from HELIX.HELIX import HelixHedger
 from LSTM.LSTM import LSTMHedger
 from NN.NN import FeedForwardNN
 from scaling import ScaledHedger
@@ -22,18 +21,15 @@ from SNN.SNN import SharedNN
 
 ROOT = Path(__file__).resolve().parent
 CHECKPOINT_DIRS = dict(nn=ROOT / "NN" / "checkpoints", snn=ROOT / "SNN" / "checkpoints",
-                       frnn=ROOT / "frNN" / "checkpoints", lstm=ROOT / "LSTM" / "checkpoints",
-                       helix=ROOT / "HELIX" / "checkpoints")
+                       frnn=ROOT / "frNN" / "checkpoints", lstm=ROOT / "LSTM" / "checkpoints")
 SCHEDULES = ("constant", "cosine")
 
-# Bump a model's version whenever its network code changes, so stale checkpoints are not reloaded.
-# Version 1 is left out of the checkpoint hash, which keeps the checkpoints saved before versioning.
+
 ARCHITECTURE_VERSIONS = dict(
-    nn=2,        # 2: semi-recurrent, delta_k = F_k(I_k, delta_{k-1}); 1 had no delta_{k-1} input
+    nn=2,        
     snn=1,
     frnn=1,
     lstm=1,
-    helix=1,
 )
 
 
@@ -48,16 +44,11 @@ def architecture(model: str) -> dict:
     if model == "lstm":
         return dict(hidden_sizes=list(config.lstm_hidden_sizes), head_sizes=list(config.lstm_head_sizes),
                     activation=config.lstm_head_activation)
-    if model == "helix":
-        return dict(hidden_sizes=list(config.helix_hidden_sizes), activation=config.helix_activation,
-                    n_rates=config.helix_n_rates)
     raise ValueError(f"model must be one of {sorted(CHECKPOINT_DIRS)}, got {model!r}.")
 
 
 def build(values: dict, N: int) -> nn.Module:
     model = values["model"]
-    if model == "helix":      # takes the raw price paths and returns holdings itself
-        return HelixHedger(N, values["hidden_sizes"], values["activation"], values["n_rates"])
     if model == "nn":
         network = FeedForwardNN(N, values["hidden_sizes"], values["activation"])
     elif model == "snn":

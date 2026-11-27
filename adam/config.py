@@ -16,7 +16,7 @@ n_steps = (15, 30, 60, 120)           # N sweep, at H = H_ref
 H_ref = 0.1
 
 # paths
-n_train = 100_000     # training paths
+n_train = 90_000      # training paths
 n_val = 10_000        # keep the epoch with the lowest validation loss
 n_test = 100_000       # shared test paths, the same for every strategy
 n_premium = 1_000_000
@@ -31,7 +31,6 @@ seeds = dict(
     nn=636363,           # NN weight initialisation and batch order
     frnn=626262,         # frNN weight initialisation and batch order
     lstm=616161,         # LSTM weight initialisation and batch order
-    helix=606060,        # HELIX weight initialisation and batch order
 )
 
 # training 
@@ -63,11 +62,14 @@ frnn_learning_rate = learning_rate
 # LSTM
 lstm_hidden_sizes = (10, 10)
 lstm_head_sizes = (15,)               # hidden layers of the output head, depth = len
-lstm_head_activation = "GELU"      
+lstm_head_activation = "GELU"
 lstm_learning_rate = learning_rate
 
-# HELIX 
-helix_hidden_sizes = (10, 10)         # potential MLP g_theta, depth = len, width = entries
-helix_activation = "SiLU"             # smooth, since the holdings are derivatives of the price
-helix_n_rates = 3                     # lift rates on F
-helix_learning_rate = learning_rate
+# real data (Lucy's empirical pipeline in realdata/, her hyperparameters, same for every model)
+real_models = ("nn", "snn", "frnn", "lstm")
+real_N = 30                # trading intervals per episode
+real_epochs = 75
+real_batch_size = 1024
+real_learning_rate = 5e-3  # Adam, constant
+real_seed = 42
+

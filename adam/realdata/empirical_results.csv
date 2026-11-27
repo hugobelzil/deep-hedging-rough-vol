@@ -1,0 +1,2 @@
+model,best_epoch,validation_MSE,test_MSE,unhedged_test_MSE,improvement_pct
+nn,1,3522.865199596152,880.5546430769186,25108.937557654,96.49306291413156

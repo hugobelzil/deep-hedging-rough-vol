@@ -17,6 +17,7 @@ REFERENCE_LINES = dict(
 LOSS_STYLE = dict(
     train_losses=dict(label="Train", color="C0", linestyle="-"),
     val_losses=dict(label="Validation", color="C3", linestyle="--"),
+    test_losses=dict(label="Test", color="C2", linestyle=":"),
 )
 
 
@@ -74,6 +75,8 @@ def pnl_reference_lines(ax, pnl: np.ndarray, suffix: str = "") -> None:
 
 def plot_loss_curves(ax, checkpoint: dict) -> None:
     for key, style in LOSS_STYLE.items():
+        if key not in checkpoint:       # test losses are only recorded on real data
+            continue
         losses = checkpoint[key]
         ax.plot(np.arange(1, len(losses) + 1), losses, **style)
     ax.set_yscale("log")

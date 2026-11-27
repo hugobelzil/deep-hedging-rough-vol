@@ -28,4 +28,4 @@ notebooks = [
 [tool.setuptools]
 py-modules = ["config", "simulation", "pricing", "portfolio", "plotting", "delta_hedge",
               "scaling", "training"]
-packages = ["model_hedge", "NN", "SNN", "frNN", "LSTM", "HELIX"]
+packages = ["model_hedge", "NN", "SNN", "frNN", "LSTM"]
