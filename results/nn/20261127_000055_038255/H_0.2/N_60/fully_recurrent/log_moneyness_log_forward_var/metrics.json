@@ -1,0 +1,13 @@
+{
+  "H": 0.2,
+  "alpha": -0.3,
+  "N": 60,
+  "model": "fully_recurrent",
+  "input_type": "log_moneyness_log_forward_var",
+  "p0": 2.4749197015991187,
+  "best_epoch": 68,
+  "best_val_MSE": 0.15184190244674683,
+  "last_val_MSE": 0.15684059581756593,
+  "best_test_MSE": 0.1519584848690033,
+  "last_test_MSE": 0.1533794893026352
+}

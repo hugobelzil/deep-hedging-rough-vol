@@ -1,0 +1,13 @@
+{
+  "H": 0.09999999999999998,
+  "alpha": -0.4,
+  "N": 30,
+  "model": "fully_recurrent",
+  "input_type": "stock_raw_forward_var",
+  "p0": 2.4296051979425197,
+  "best_epoch": 75,
+  "best_val_MSE": 1.105920641899109,
+  "last_val_MSE": 1.105920641899109,
+  "best_test_MSE": 1.0839513325881958,
+  "last_test_MSE": 1.0839513325881958
+}
