@@ -55,10 +55,7 @@ class RealHedgingDataset(Dataset):
 
         # Price changes for the two hedging instruments
         dS = np.diff(S)
-
-        # Scale the synthetic VIX futures hedge
-        # by its value at the start of the episode
-        dVX = np.diff(VX / VX[0])
+        dVX = np.diff(VX)
 
         dH = np.stack(
             [dS, dVX],
