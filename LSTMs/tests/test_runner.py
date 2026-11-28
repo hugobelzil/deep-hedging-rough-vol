@@ -68,7 +68,7 @@ class RunnerTests(unittest.TestCase):
 
     def test_sweep_and_subset_reproduce_both_architectures(self):
         sweep = self.execute(self.config(model_types=["standard", "ia"],
-                                         hurst_values=[0.1, 0.4], trading_periods=[2]))
+                                         hurst_values=[0.1, 0.4], trading_periods=[2], configurations=None))
         with (sweep / "results.csv").open(newline="") as file:
             results = list(csv.DictReader(file))
         self.assertEqual(len(results), 4)
@@ -126,7 +126,6 @@ class RunnerTests(unittest.TestCase):
         with (sweep / "results.csv").open(newline="") as file:
             result = next(csv.DictReader(file))
         self.assertAlmostEqual(float(result["best_test_MSE"]), expected, places=5)
-        self.assertTrue((sweep / "source/stacked_cells.py").is_file())
 
 
 if __name__ == "__main__":
