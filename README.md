@@ -11,4 +11,4 @@ This repository studies neural-network hedging strategies under rough volatility
 - [results/](results/): saved experiment outputs, including NN checkpoints, metrics, and figures
 - [papers/](papers/): reference paper that we replicate
 
-Generated training/test datasets and market data are kept locally and are not included in the repository.
+Generated training/test datasets and market data as well as the results from empirical experiments are kept locally and are not included in the repository.
