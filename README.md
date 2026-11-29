@@ -1,4 +1,4 @@
-# Deep Hedging under Rough Volatility
+# Deep Hedging under Rough Volatility (replication + extension)
 
 **Authors:** Adam Banzragch-Meguellati, Hugo Belzil, and Lucy Mehandjieva.
 
