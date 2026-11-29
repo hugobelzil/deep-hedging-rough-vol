@@ -1,0 +1,15 @@
+{
+  "H": 0.2,
+  "alpha": -0.3,
+  "N": 30,
+  "model": "ia",
+  "p0": 2.478632282047366,
+  "best_epoch": 43,
+  "best_val_MSE": 0.23839442496299743,
+  "best_test_MSE": 0.23150420519351958,
+  "last_val_MSE": 0.24088167700767518,
+  "last_test_MSE": 0.23039756377220152,
+  "epochs": 75,
+  "seconds": 340.4730271999724,
+  "checkpoint_dir": "C:\\Users\\hugob\\python\\deep-hedging-rough-vol\\LSTMs\\result\\20261120_001209_300465\\H_0.2\\N_30\\ia"
+}
