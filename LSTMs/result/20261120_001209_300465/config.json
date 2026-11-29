@@ -1,0 +1,30 @@
+{
+  "hurst_values": [
+    0.1,
+    0.2,
+    0.3,
+    0.4
+  ],
+  "trading_periods": [
+    15,
+    30,
+    60,
+    120
+  ],
+  "model_types": [
+    "ia"
+  ],
+  "configurations": null,
+  "epochs": 75,
+  "batch_size": 1024,
+  "learning_rate": 0.005,
+  "pricing_paths": 1000000,
+  "pricing_batch_size": 1000,
+  "hidden_size": 32,
+  "seed": 42,
+  "device": "auto",
+  "threads": null,
+  "data_dir": "C:\\Users\\hugob\\python\\deep-hedging-rough-vol\\data\\simulated",
+  "result_dir": "C:\\Users\\hugob\\python\\deep-hedging-rough-vol\\LSTMs\\result",
+  "dry_run": false
+}

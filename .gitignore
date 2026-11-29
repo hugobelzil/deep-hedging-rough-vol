@@ -10,6 +10,3 @@ __pycache__/
 /experiments/
 /tmp/
 
-# Generated LSTM experiment outputs (keep the result directory in the repo).
-/LSTMs/result/*
-!/LSTMs/result/.gitkeep
