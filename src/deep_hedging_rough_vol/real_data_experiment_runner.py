@@ -73,9 +73,14 @@ def run_experiment(
 
     model = create_model(model_type).to(device)
 
-    optimizer = torch.optim.Adam(
+    """ optimizer = torch.optim.Adam(
         model.parameters(),
         lr=learning_rate,
+    )"""
+    optimizer = torch.optim.Adam(
+        model.parameters(),
+        lr=0.001,
+        weight_decay=1e-4
     )
 
     best_val_mse = float("inf")

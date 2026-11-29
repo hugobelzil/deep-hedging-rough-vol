@@ -55,7 +55,8 @@ class RealHedgingDataset(Dataset):
 
         # Price changes for the two hedging instruments
         dS = np.diff(S)
-        dVX = np.diff(VX)
+        dVX = 473.5747112058592 * np.diff(VX / VX[0])
+        #dVX = np.diff(VX/VX[0])
 
         dH = np.stack(
             [dS, dVX],
