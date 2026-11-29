@@ -1,4 +1,0 @@
-# Generated simulation paths stay local.
-*.npy
-__pycache__/
-*.py[cod]
