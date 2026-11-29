@@ -7,7 +7,7 @@ from deep_hedging_rough_vol.real_data_experiment_runner import run_experiments
 # Training parameters
 epochs = 75
 batch_size = 1024
-learning_rate = 5e-3
+learning_rate = 1e-3
 
 # Experiment parameters
 model_types = ["semi_recurrent", "fully_recurrent"]
@@ -16,8 +16,8 @@ seed = 42
 # File locations
 project_dir = Path(__file__).resolve().parents[2]
 data_dir = project_dir / "private_data"
-results_file = project_dir / "empirical_results.csv"
-checkpoint_dir = project_dir / "empirical_checkpoints"
+results_file = project_dir / "empirical_results_weightdecay.csv"
+checkpoint_dir = project_dir / "empirical_checkpoints_weightdecay"
 
 # Collect all parameters
 config = {
