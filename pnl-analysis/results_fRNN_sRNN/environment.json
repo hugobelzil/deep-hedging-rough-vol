@@ -1,0 +1,7 @@
+{
+  "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+  "numpy": "2.5.5",
+  "torch": "2.15.0+cpu",
+  "device": "cpu",
+  "git_head": "b5b0568d3c78d444fe3003013b104012312bf36d"
+}

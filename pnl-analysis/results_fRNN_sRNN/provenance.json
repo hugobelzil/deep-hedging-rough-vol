@@ -1,0 +1,8 @@
+{
+  "branch": "cleaned",
+  "commit": "44d13963032fbab0ba1c8b3cbd23591df296af0c",
+  "source": "results/nn/20261127_000055_038255",
+  "preprocessing": "log_moneyness_log_forward_var",
+  "runs": 32,
+  "note": "Original config/environment/source snapshots retained; results.csv restricted to the copied runs."
+}
