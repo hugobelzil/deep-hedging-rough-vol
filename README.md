@@ -6,37 +6,9 @@ This repository studies neural-network hedging strategies under rough volatility
 
 ## Repository organization
 
-- [src/deep_hedging_rough_vol/](src/deep_hedging_rough_vol/): simulation, pricing, and training code. The `LSTMs/` folder contains the LSTM implementations, runner, tests, and saved runs.
+- [src/deep_hedging_rough_vol/](src/deep_hedging_rough_vol/): simulation, pricing, and training code for the sRNN and fRNN architectures. The `LSTMs/` folder contains the LSTM implementations, runner, tests, and saved runs.
 - [notebooks/](notebooks/): model experiments and comparisons; `pnl_analysis/` contains the PnL and tail-risk analysis notebooks.
 - [results/](results/): saved experiment outputs, including NN checkpoints, metrics, and figures.
-- [papers/](papers/): reference literature.
+- [papers/](papers/): reference paper that we replicate
 
-Generated training/test datasets and private market data are kept locally and are not included in the repository.
-
-## Installation
-
-Install the local package:
-
-```bash
-pip install -e .
-```
-
-Include notebook dependencies:
-
-```bash
-pip install -e ".[notebooks]"
-```
-
-## Running experiments
-
-NN experiments:
-
-```bash
-deep-hedging-nn
-```
-
-LSTM experiments (configure the settings in `LSTMs/runner.py` first):
-
-```bash
-python -m deep_hedging_rough_vol.LSTMs.runner
-```
+Generated training/test datasets and market data are kept locally and are not included in the repository.
